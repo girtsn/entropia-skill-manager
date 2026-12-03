@@ -27,7 +27,7 @@ function bootOptimizer(){
     selected=state?.professions?.find(p=>p.name===$('optProfession').value)??null;
     if(!selected){$('optInfo').textContent='Choose a profession.';$('optRun').disabled=true;baselineChanged();return;}
     const p=selected, observed=state.observedProfessions?.[p.name];
-    $('optInfo').textContent='Calculated: '+fmt(p.level,4)+(p.complete?' (complete)':' (partial)')+' · scanned: '+fmt(observed,6)+' · known weights: '+fmt(p.knownWeight,2)+'% · captured weights: '+fmt(p.scannedWeight,2)+'%';
+    $('optInfo').textContent='Calculated: '+fmt(p.level,4)+(p.complete?' (complete)':' (partial)')+' · scanned: '+fmt(observed,6)+' · known weights: '+fmt(p.knownWeight,2)+'% · captured weights: '+fmt(p.scannedWeight,2)+'%'+(p.unknownWeights?.length?' · unknown weights: '+p.unknownWeights.join(', '):'');
     $('optBaselineMode').querySelector('[value=scanned]').disabled=observed==null;
     $('optBaselineMode').value='calculated';$('optManual').value='';
     const rows=[], known=new Map(state.rows.map(r=>[r.name,r]));

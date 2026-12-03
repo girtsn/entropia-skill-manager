@@ -5,6 +5,7 @@
 - New optimizer using current skill values, profession weights, M4 and effective market markups, with optional per-skill exclusions, caps and temporary prices.
 - Global gain-grid dynamic programming accounts for non-convex skill cost; displays a feasible plan and continuous-model lower bound, including the cheapest feasible single-skill alternative.
 - Incomplete baselines require explicit scanned/manual standing; missing prices are excluded and reported. Purchases, unlocking and actual auction lots remain manual.
+- Reference setup preserves unknown upstream profession weights instead of rejecting the whole catalogue. Affected standings remain incomplete.
 - Added seven algorithm regression tests and HTTP route checks. No change to saved data or the capture pipeline.
 
 ## 0.2.0-beta.2 — capture reliability

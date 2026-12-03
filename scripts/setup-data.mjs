@@ -20,7 +20,8 @@ export function transformReference(skills,professions){
  const sk=[],hp={},pr=[]; const names=new Set();
  for(const row of skills){if(typeof row.name!=='string'||typeof row.category?.name!=='string'||names.has(row.name))throw Error('Invalid/duplicate skill');names.add(row.name);sk.push({name:row.name,category:row.category.name});if(Number.isFinite(row.hp_increase)&&row.hp_increase>0)hp[row.name]=row.hp_increase;}
  if(!names.has('Food Technology'))sk.push({name:'Food Technology',category:'Unknown'});
- const pn=new Set();for(const row of professions){const name=row.name==='Archaelogist'?'Archaeologist':row.name;if(typeof name!=='string'||!Array.isArray(row.skills)||pn.has(name))throw Error('Invalid/duplicate profession');pn.add(name);const weights=row.skills.map(w=>{if(typeof w.skill?.name!=='string'||!Number.isFinite(w.weight)||w.weight<0)throw Error('Invalid weight');return {name:w.skill.name,weight:w.weight};});pr.push({name,skills:weights,category:professionCategory(name),categoryProvisional:true});}
+ const pn=new Set();for(const row of professions){const name=row.name==='Archaelogist'?'Archaeologist':row.name;if(typeof name!=='string'||!Array.isArray(row.skills)||pn.has(name))throw Error('Invalid/duplicate profession');pn.add(name);// Null weights are unknown, not zero. Preserve them in the local reference.
+ const weights=row.skills.map(w=>{if(typeof w.skill?.name!=='string'||(w.weight!==null&&(!Number.isFinite(w.weight)||w.weight<0||w.weight>100)))throw Error('Invalid weight');return {name:w.skill.name,weight:w.weight};});pr.push({name,skills:weights,category:professionCategory(name),categoryProvisional:true});}
  if(!pn.has('Mindforce Chip Engineer'))pr.push({name:'Mindforce Chip Engineer',category:'Construction',categoryProvisional:true,skills:[]});
  return {skills:sk.sort((a,b)=>a.name.localeCompare(b.name)),professions:pr,'health-rates':hp};
 }

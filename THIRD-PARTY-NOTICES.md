@@ -1,0 +1,7 @@
+# Third-party data and attribution
+
+EntropiaOrme (https://github.com/entropiaorme/entropiaorme) identifies its original software as MIT licensed (copyright 2026 Mikel Williams-Lekuona). Its [Third-Party Notices](https://github.com/entropiaorme/entropiaorme/blob/main/THIRD-PARTY-NOTICES.md) expressly state that its game-data snapshots are re-bundled from Entropia Nexus with permission of Entropia Nexus. That permission is not assumed to transfer to this project.
+
+The release archive therefore excludes the snapshots and their transformed derivatives (skills, professions, HP rates). The user may obtain the original publicly available reference files for local use under the applicable terms; the explicit local setup transforms them without uploading any user data. Pinned upstream blob hashes: skills `976be08e0e2c1b804764c9ebf4c405c5bee788c0`, professions `3182b39726e8965fd846a26748e185f3e0bbb377`. No upstream OCR model, images or dictionary are bundled. Do not commit or redistribute the local generated tables without obtaining the necessary permission. The original software license is available at https://github.com/entropiaorme/entropiaorme/blob/main/LICENSE.
+
+Community research reference: https://forum.entropiauniverse.com/t/data-needed-to-update-jdegre-optimizer-skill-curve/278133. No full community or legacy TT tables are bundled. Game names and marks belong to their owners. Dependencies retain their own licenses (see installed packages). The MIT license in this project applies only to original application code, not third-party content.

@@ -1,0 +1,19 @@
+import {canonical,normalizeName,validPoints,professionLevels,healthEstimate,countsAsSkill,skillRows} from './domain.mjs';
+export function parseCSV(text){text=text.replace(/^\uFEFF/,'');let delim=text.split(/\r?\n/)[0].includes(';')?';':text.split(/\r?\n/)[0].includes('\t')?'\t':',';let rows=[],row=[],field='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(!quoted&&c===delim){row.push(field);field='';}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}if(quoted)throw new Error('Unclosed CSV quote');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+export function importCSV(text){let [header,...rows]=parseCSV(text);if(header?.[0]?.trim().toLowerCase()==='[skills]'){let result=[],errors=[];for(let [i,r] of rows.entries()){if(/^\s*\[.*\]\s*$/.test(r[0]))break;let name=r[0]?.trim(),raw=r[1]?.trim(),points=Number(raw?.replace(/,/g,''));if(normalizeName(name??'')==='health')continue;if(!name||!raw||!validPoints(points)){errors.push(`Row ${i+2}: invalid name or points`);continue;}result.push({name:canonical.get(normalizeName(name))??name,points,confidence:null});}return {rows:result,errors,sectioned:true};}if(!header)throw new Error('Empty CSV');let h=header.map(normalizeName);let a=h.findIndex(x=>['skill','skillname','name'].includes(x)),b=h.findIndex(x=>['points','skillvalue','skillpoints','currentskillpoints','value'].includes(x));if(a<0||b<0)throw new Error('CSV must include Skill Name and Skill Value (or Skill and Points)');let result=[],errors=[];for(let [i,row] of rows.entries()){let name=row[a]?.trim(),raw=row[b]?.trim(),num=Number(raw?.replace(/,/g,''));if(!name||!raw||!validPoints(num)){errors.push(`Row ${i+2}: invalid name or points`);continue;}if(normalizeName(name)!=='health')result.push({name:canonical.get(normalizeName(name))??name,points:num,confidence:null});}return{rows:result,errors};}
+const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+export function exportValuationCSV(rows){return ['Skill Name,Skill Category,Skill Value,TT Value,Raw Value,Net Value,Filled Implant TT,Skill Markup %,ESI Cost,Eligibility,Price Source,Price Period,Price Date,Sales TT,Extractable Points',...rows.map(r=>[r.name,r.category,r.points.toFixed(2),r.tt?.toFixed(4),r.raw?.toFixed(2),r.net?.toFixed(2),(r.filledTT??(r.tt==null?null:r.tt*.9))?.toFixed(4),r.markup,r.esiCost?.toFixed(2),r.eligibility,r.price?.source,r.price?.period,r.price?.date,r.price?.volume,r.extractablePoints].map(q).join(','))].join('\r\n')+'\r\n';}
+
+// Jdegre-compatible sections; values are derived from the inputs, not imported totals.
+const field=v=>/[",\r\n]/.test(String(v))?q(v):String(v);
+const line=items=>items.map(field).join(',');
+const num=v=>Number(v.toFixed(8)).toString();
+export function exportCSV(rows){
+ const values=Object.fromEntries(rows.filter(r=>r.name!=='Health').map(r=>[r.name,r.points]));
+ const health=healthEstimate(values);
+ const entries=rows.filter(r=>r.name!=='Health').map(r=>({...r}));
+ if(health.estimated!==null)entries.push({name:'Health',points:health.estimated,category:'Attributes'});
+ const totals=new Map();for(const r of entries)totals.set(r.category,(totals.get(r.category)??0)+r.points);
+ const profs=professionLevels(values).filter(p=>p.level!==null);
+ return ['[Skills]',...entries.map(r=>line([r.name,num(r.points),r.category])), '', '[Professions]',...profs.map(p=>line([p.name,num(p.level),p.category])), '', '[Totals]',line(['Total',num(entries.reduce((a,r)=>a+r.points,0))]),...Array.from(totals,([k,v])=>line([k,num(v)])),line(['Skill points (excluding attributes and social)',num(entries.filter(r=>countsAsSkill(r.name)).reduce((a,r)=>a+r.points,0))]),line(['Profession levels',num(profs.reduce((a,p)=>a+p.level,0))]),''].join('\r\n');
+}

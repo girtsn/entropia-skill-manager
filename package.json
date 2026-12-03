@@ -1,0 +1,20 @@
+{
+  "name": "entropia-skill-manager",
+  "version": "0.2.0-beta.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test",
+    "setup-data": "node scripts/setup-data.mjs --download"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5",
+    "tesseract.js": "^6.0.1"
+  },
+  "description": "Local Entropia Universe skill scanner, portfolio valuation and M4 chipping calculator",
+  "license": "MIT"
+}

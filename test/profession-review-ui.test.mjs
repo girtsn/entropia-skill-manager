@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
+test('profession review preserves edits across polling and removes accepted/discarded entries',async()=>{
+ function node(){return {children:[],dataset:{},value:'',checkValidity:()=>true,append(...items){for(const i of items){i.parent=this;this.children.push(i);}},remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}};}
+ const root=node(),calls=[];let pending=[{name:'Evader',level:12.345678,wholeLevel:12,progressPercent:34.5678,confidence:84},{name:'Dodger',level:13,wholeLevel:13,progressPercent:0,confidence:82}];
+ const ctx={ $:()=>root,el:()=>node(),btn:(_,fn)=>({...node(),onclick:fn}),toast:()=>assert.fail('unexpected validation error'),action:async(path,data)=>{calls.push([path,data]);pending=pending.filter(r=>r.name!==data.name);ctx.renderProfessionReview(pending);return {ok:true};},refresh:async()=>ctx.renderProfessionReview(pending)};
+ const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');runInNewContext(source.slice(source.indexOf('function renderProfessionReview('),source.indexOf('function renderProfessionCheck(')),ctx);
+ ctx.renderProfessionReview(pending);let first=root.children[0];first.children[1].value='12.345678';ctx.renderProfessionReview(pending);assert.equal(root.children[0],first);assert.equal(first.children[1].value,'12.345678');await first.children[2].onclick();assert.equal(root.children.length,1);assert.equal(root.children[0].dataset.name,'Dodger');assert.equal(calls[0][1].level,12.345678);await root.children[0].children[3].onclick();assert.equal(root.children.length,0);assert.equal(calls[1][1].discard,true);
+});

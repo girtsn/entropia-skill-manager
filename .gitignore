@@ -1,0 +1,20 @@
+node_modules/
+runtime/
+.env
+*.log
+
+*.zip
+*.mht
+*.mhtml
+*.local
+.env.*
+*.traineddata
+coverage/
+private/
+exports/
+*.bak
+
+# Generated locally from upstream references; do not redistribute
+data/skills.json
+data/professions.json
+data/health-rates.json

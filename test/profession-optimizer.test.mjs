@@ -1,0 +1,14 @@
+import test from 'node:test';
+import {solveProfessionPlan} from '../src/profession-optimizer.mjs';
+import {createSkillCurve} from '../src/skill-curve.mjs';
+const curve=createSkillCurve();
+const check=(x,msg)=>{if(!x)throw Error(msg)};
+const near=(x,y,t=1e-7)=>check(Math.abs(x-y)<=t,`${x} != ${y}`);
+const c=(name,start,cap,weight,markup)=>({name,start,cap,weight,markup});
+test("linear costs and profession weights",()=>{const p=solveProfessionPlan({baseline:10,target:11,candidates:[c("A",0,200,100,200),c("B",0,200,50,100)]},(a,b)=>b-a);near(p.cost,200);near(p.finalLevel,11);check(p.lowerBound<=200,"lower");});
+test("nonconvex search beats marginal greedy",()=>{const f=s=>s<=50?3*s:s<=100?150+.1*(s-50):155+2*(s-100);const p=solveProfessionPlan({baseline:0,target:1,candidates:[c("A",0,100,100,100),c("B",200,300,100,100)]},(a,b)=>f(b)-f(a));check(p.rows[0].name==="A","valley search");near(p.cost,155);});
+test("non-grid capacity and mixed allocation",()=>{const p=solveProfessionPlan({baseline:0,target:1,candidates:[c("A",0,49.94,100,100),c("B",0,50.06,100,200)]},(a,b)=>b-a);near(p.finalLevel,1);near(p.cost,150.06);check(p.lowerBound<=p.cost,"bound");check(p.rows.length===2,"mixed");});
+test("already achieved and unreachable",()=>{check(solveProfessionPlan({baseline:20,target:19,candidates:[]}).status==="achieved","achieved");check(solveProfessionPlan({baseline:0,target:1,candidates:[c("A",0,20,100,100)]}).status==="unreachable","unreachable");});
+test("invalid or missing prices rejected",()=>{let ok=false;try{solveProfessionPlan({baseline:0,target:1,candidates:[c("A",0,200,100,null)]})}catch{ok=true}check(ok,"null price");});
+test("actual M4 integration and purchase costs",()=>{const p=solveProfessionPlan({baseline:50,target:51.25,candidates:[c("A",5000,35000,30,950),c("B",1000,35000,20,2200),c("C",7000,35000,15,400)]});near(p.finalLevel,51.25);check(p.lowerBound<=p.cost,"M4 bound");for(const r of p.rows){near(r.tt,curve.integral(r.start,r.end));near(r.cost,r.tt*r.markup/100);}check(!p.singleSkill||p.cost<=p.singleSkill.cost+1e-8,"single");});
+test("independent fine-grid exhaustive comparison",()=>{const f=s=>s+4*Math.sin(s/10);const items=[c("A",0,100,100,110),c("B",0,100,100,100)];const p=solveProfessionPlan({baseline:0,target:1,candidates:items,resolution:100},(a,b)=>f(b)-f(a));let best=Infinity;for(let i=0;i<=10000;i++){const x=i/100;best=Math.min(best,1.1*f(x)+f(100-x));}check(p.lowerBound<=best+1e-7&&p.cost>=best-1e-5,"certificate against brute force");check(p.cost-best<.1,"grid quality");});

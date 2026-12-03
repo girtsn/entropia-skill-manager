@@ -20,6 +20,16 @@ Linux/macOS: `npm install`, `npm run setup-data` and `npm start`; manually uploa
 - Chipping tab: the full six-mode M4 web calculator, interactive marginal-rate chart and research data, plus the original advanced ESI selection and markup planner. Select a scanned skill to send its current points to the local calculator. Both server and browser import the same `src/skill-curve.mjs`.
 - Research: formula, observation methods, caveats, comparison data and CSV/JSON downloads. See [conversion notes](research/CONVERSION.md).
 
+## Profession target optimizer
+
+Open **Profession optimizer**, choose a profession, and enter the absolute target standing. The default baseline is the complete calculated standing. If data are incomplete, explicitly choose a scanned standing or enter a manual one; this is a scenario, not a verified estimate. The current skill snapshot must still be known for any skill used in the plan. Reload saved skills and prices after changing them.
+
+The optimizer uses the effective market price (manual override or selected market period/fallback) for each contributing skill. Edit prices for this scenario without changing saved prices. Exclude locked or unwanted skills and specify maximum points if needed. The default cap is 35,000 points; extending it is exploratory. Missing prices and unavailable skill inputs are never assumed free. Attributes are fixed. Eligibility is provisional: verify the skill can receive an implant.
+
+For a skill with contribution weight w%, a gain of x points contributes w*x/10000 profession levels. Purchase cost is M4 TT between the initial and final points, multiplied by markup/100. These are **filled implants**: do not add ESI cost or a further 10% extraction loss. The dynamic programming search allocates gain across the skills, allowing non-convex costs. A relaxed grid yields a numerical lower bound on the continuous modeled optimum; the difference from the feasible plan is displayed. The bound only applies to the included skills, caps and entered prices, subject to numerical integration precision.
+
+The shopping list gives desired total TT by skill, not actual auction lots; split into available implants, allow for rounding and price changes, verify unlocks, and rerun after each purchase. No game actions, account data uploads, or market queries are performed. The optimizer runs locally in the browser.
+
 ## Capture and data handling
 
 On Windows, start scanning and wait for the listener to be ready. Press and release Print Screen once, then wait for the short capture tone before scrolling. The later OCR result tone is separate; OCR may still be reading while you capture subsequent pages. Repeated key-down events and releases within 200 ms are ignored. If the helper cannot copy the frame promptly (350 ms), it reports a missed capture instead of intentionally reading a later page. If Windows opens Snipping Tool on Print Screen, turn off that Windows keyboard accessibility shortcut or use manual screenshot upload. The listener does not suppress ordinary Windows keyboard behavior.

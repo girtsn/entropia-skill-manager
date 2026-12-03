@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-beta.4 — dual profession and what-if optimizer
+
+- Optimize two target professions jointly with a shared skill purchase list, profession-specific contribution gains, achieved standings, overshoot, and a comparison with independent merged plans.
+- Two-dimensional gain-grid search with continuous-model lower bound and feasible fallback; retains single-profession optimization.
+- Temporary hypothetical values for any saved skill or attribute, affecting all known profession standings and the optimizer's starting points. Reset individual or all changes; never overwrite inventory.
+- Ten new tests for shared skills, non-convex allocation, caps, bounds, unreachable targets and hypothetical profession calculations. No runtime format changes.
+
 ## 0.2.0-beta.3 — profession target optimizer
 
 - New optimizer using current skill values, profession weights, M4 and effective market markups, with optional per-skill exclusions, caps and temporary prices.

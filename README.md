@@ -20,9 +20,13 @@ Linux/macOS: `npm install`, `npm run setup-data` and `npm start`; manually uploa
 - Chipping tab: the full six-mode M4 web calculator, interactive marginal-rate chart and research data, plus the original advanced ESI selection and markup planner. Select a scanned skill to send its current points to the local calculator. Both server and browser import the same `src/skill-curve.mjs`.
 - Research: formula, observation methods, caveats, comparison data and CSV/JSON downloads. See [conversion notes](research/CONVERSION.md).
 
-## Profession target optimizer
+## Profession target optimizer (one or two targets)
 
 Open **Profession optimizer**, choose a profession, and enter the absolute target standing. The default baseline is the complete calculated standing. If data are incomplete, explicitly choose a scanned standing or enter a manual one; this is a scenario, not a verified estimate. The current skill snapshot must still be known for any skill used in the plan. Reload saved skills and prices after changing them.
+
+Optionally select a second profession and its target. The two-dimensional allocation search minimizes joint purchase cost, using the union of contributing skills: each shared implant is purchased once and its skill gain contributes to both standings. The results show both achieved standings and overshoot, the per-skill gain for each profession, and savings versus separately optimized then merged purchase plans. Grid bounds and feasible fallback plans are reported; this is not an exact continuous global solution in every case.
+
+Use **What-if skill values** to temporarily edit any saved skill or attribute, or edit the What-if points column in the target skills table. All affected profession calculations update and show the difference from the saved calculation. Scanned or manual baselines are adjusted by the hypothetical contribution delta. Unknown starting values cannot be inferred. Optimizer costs start from the hypothetical values and do not include the cost of reaching those values. Changes remain in browser memory and reset on reload; saved inventory and prices are not overwritten.
 
 The optimizer uses the effective market price (manual override or selected market period/fallback) for each contributing skill. Edit prices for this scenario without changing saved prices. Exclude locked or unwanted skills and specify maximum points if needed. The default cap is 35,000 points; extending it is exploratory. Missing prices and unavailable skill inputs are never assumed free. Attributes are fixed. Eligibility is provisional: verify the skill can receive an implant.
 

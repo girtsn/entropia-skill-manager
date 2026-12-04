@@ -12,17 +12,22 @@ function edit(name='',points=''){ $('editName').value=name;$('editPoints').value
 $('editForm').onsubmit=async e=>{e.preventDefault();if(await action('edit',{name:$('editName').value,points:Number($('editPoints').value)}))$('editDialog').close();};$('cancelEdit').onclick=()=>$('editDialog').close();$('add').onclick=()=>edit();
 function renderSkills(){if(!state)return;let rows=state.rows.filter(r=>r.category!=='Attributes'&&r.name.toLowerCase().includes($('filter').value.toLowerCase())&&(!$('category').value||r.category===$('category').value));rows.sort((a,b)=>{let x=a[sort],y=b[sort];return (typeof x==='string'?x.localeCompare(y):((x??-Infinity)-(y??-Infinity)))*(desc?-1:1);});$('stats').replaceChildren(stat('Total points · exact',fmt(state.gamePointTotals.exact)),stat('EU total · whole points',fmt(state.gamePointTotals.whole,0)),stat(`TT · ${state.valued} valued`,fmt(state.totalTT)),stat(`Raw · ${state.priced} priced`,state.priced?fmt(state.totalRaw):'—'),stat('Net · known prices',state.market?.esiPrice&&state.priced?fmt(state.totalNet):'—'));let b=$('skillsRows');b.replaceChildren();for(let r of rows){let tr=el('tr');cell(tr,r.name);cell(tr,r.category);cell(tr,fmt(r.points));let tt=cell(tr,fmt(r.tt));if(r.estimate)tt.title=r.estimate;let m=el('input');m.type='number';m.step='0.01';m.min='0.01';m.value=r.manualMarkup??'';m.placeholder=r.markup==null?'—':fmt(r.markup);m.title='Skill implant market markup %';m.disabled=r.tt==null;m.onchange=()=>{m.blur();action('markup',{name:r.name,markup:m.value===''?null:Number(m.value)});};cell(tr,m);cell(tr,fmt(r.raw));cell(tr,fmt(r.net));let d=el('div',null,'actions');d.append(btn('Edit',()=>edit(r.name,r.points)),btn('×',()=>{if(confirm('Remove '+r.name+'?'))action('delete',{name:r.name});}));cell(tr,d);b.append(tr);}if(!rows.length){let tr=el('tr'),td=cell(tr,'No skills yet. Start scanning, import CSV or load example skills in Settings.');td.colSpan=8;b.append(tr);}let review=$('review');review.replaceChildren();if(state.pending.length)review.append(el('h2',`Review needed — ${state.pending.length} distinct skills`,'warning'));for(let r of state.pending){let d=el('div',null,'reviewrow'),name=el('input'),points=el('input');name.value=r.name;name.className='review-name';name.title=r.name;name.setAttribute('list','skillNames');points.type='number';points.step='.01';points.value=r.points;d.append(el('p',`${r.name} — ${r.reviewReason||'Review OCR'} · ${r.confidence.toFixed(0)}% confidence${r.previous==null?'':'; previous '+fmt(r.previous)}${r.readings?.length?'; OCR reads: '+r.readings.map(v=>fmt(v)).join(' / '):''}`,'warning'),name,points,btn(r.unknown?'Confirm / accept':'Accept',()=>{if(!points.value.trim()){toast('Enter skill points');return;}let newName=!catalog.some(x=>x.name.toLowerCase()===name.value.trim().toLowerCase());if(newName&&!confirm('Register new skill: '+name.value+'? Its contributions and valuation will be unknown.'))return;action('review',{id:r.id,name:name.value,points:Number(points.value),confirmNew:newName}).then(result=>{if(result?.ok&&newName)refreshCatalog();});}),btn('Discard',()=>action('review',{id:r.id,discard:true})));review.append(d);}}
 function renderAttributes(){
- if(!state)return;const root=$('attributeStats'),h=state.health;root.replaceChildren();
- for(const name of ['Agility','Strength','Intelligence','Psyche','Stamina','Health']){
-  const r=state.rows.find(r=>r.name===name),d=stat(name+(name==='Health'?' (scanned)':''),fmt(r?.points)),actions=el('div',null,'actions');
-  actions.append(btn(r?'Edit':'Enter',()=>edit(name,r?.points??'')));d.append(actions);root.append(d);
+ if(!state)return;
+ const h=state.health,attributes=['Agility','Strength','Intelligence','Psyche','Stamina','Health'];
+ const missing=attributes.slice(0,5).filter(name=>!state.rows.some(r=>r.name===name&&Number.isFinite(r.points)));
+ for(const id of ['skillAttributeStats','attributeStats']){
+  const root=$(id);root.replaceChildren();
+  for(const name of attributes){
+   const r=state.rows.find(r=>r.name===name),d=stat(name+(name==='Health'?' (scanned)':''),fmt(r?.points)),actions=el('div',null,'actions');
+   actions.append(btn(r?'Edit':'Enter',()=>edit(name,r?.points??'')));d.append(actions);root.append(d);
+  }
+  root.append(stat('Estimated HP'+(h&&!h.complete?' (partial)':''),fmt(h?.estimated)));
  }
- if(!h)return;const d=$('healthDetails');d.replaceChildren();
- const missing=['Agility','Intelligence','Psyche','Strength','Stamina'].filter(name=>!state.rows.some(r=>r.name===name&&Number.isFinite(r.points)));
- if(missing.length)d.append(el('p','Missing attributes: '+missing.join(', ')+'. Enter or scan these values; calculated HP and affected profession standings will otherwise be incomplete.','warning'));
- const cards=el('div',null,'stats health-stats');
- cards.append(stat('Estimated max HP',fmt(h.estimated)),stat('Scanned HP',fmt(h.observed)),stat('Estimate minus scanned HP',fmt(h.difference,4)));
- d.append(cards,el('p',`Base HP: ${h.base}. ${h.capturedCount}/${h.knownCount} known contributors recorded. ${h.complete?'All known contributors recorded.':'Partial estimate: missing values are not assumed to be zero.'} Uses exact contribution percentages, including Stamina 9.25% (0.0925 HP/point), plus newer community contributors. Empirical, not an official game formula.`,'muted'));
+ for(const id of ['skillAttributeWarning','professionAttributeWarning']){
+  const warning=$(id);warning.textContent=missing.length?'Missing attributes: '+missing.join(', ')+'. Calculated HP and affected profession standings are incomplete.':'';warning.hidden=!missing.length;
+ }
+ const d=$('healthDetails');d.replaceChildren();if(!h)return;
+ d.append(el('p',`Estimate minus scanned HP: ${fmt(h.difference,4)}. Base HP: ${h.base}. ${h.capturedCount}/${h.knownCount} known contributors recorded. ${h.complete?'All known contributors recorded.':'Partial estimate: missing values are not assumed to be zero.'} Uses exact contribution percentages, including Stamina 9.25% (0.0925 HP/point), plus newer community contributors. Empirical, not an official game formula.`,'muted'));
  for(const [label,model] of [['Corrected',h]]){
   if(!model)continue;
   const det=el('details'),summary=el('summary',label+' health contribution breakdown');

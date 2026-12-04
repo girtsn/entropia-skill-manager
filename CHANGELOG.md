@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta.9 — shared attribute summary
+
+- Display the same compact, editable attribute summary, scanned Health and estimated HP at the top of Skills and Prof. standings. Both views use one working inventory and show missing-attribute warnings.
+- Retain the detailed HP contribution breakdown on Prof. standings; avoid duplicate HP summary cards. Add UI regression coverage for edits and cleared values.
+
 ## 0.2.0-beta.8 — protect attributes and reset working inventory
 
 - Remove attribute and recorded Health delete buttons; preserve manual edits and rescanning. Reject individual deletion of attributes in the API.

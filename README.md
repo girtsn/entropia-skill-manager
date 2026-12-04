@@ -20,6 +20,8 @@ Linux/macOS: `npm install`, `npm run setup-data` and `npm start`; manually uploa
 - Chipping tab: the full six-mode M4 web calculator, interactive marginal-rate chart and research data, plus the original advanced ESI selection and markup planner. Select a scanned skill to send its current points to the local calculator. Both server and browser import the same `src/skill-curve.mjs`.
 - Research: formula, observation methods, caveats, comparison data and CSV/JSON downloads. See [conversion notes](research/CONVERSION.md).
 
+Attributes and recorded Health can be edited or rescanned but cannot be deleted individually. **Clear skills & attributes** on the Skills tab removes all working skills and attributes, including recorded Health, after confirmation, and resets skill scan verification and optimizer scenarios. Saved snapshots, prices and profession observations remain. Empty attribute cards are entry fields; missing attributes are highlighted in the health panel.
+
 To remove saved profession observations independently of the skill inventory, use **Prof. standings → Clear scanned standings** and confirm. Calculated standings and historical skill snapshots remain. Finish any active scan first.
 
 Profession scan status is separate from calculated coverage. Filter on **Not scanned** to locate missing observations. **Complete calculations only** refers exclusively to the formula and skill inputs. Health uses base 88 and exact historical percentage contributions where available, including Stamina 0.0925 HP per point, while retaining newer local community contributors. This corrects the former reciprocal Stamina interpretation; it remains an empirical formula. Compare with scanned Health and check missing contributors.

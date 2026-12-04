@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.8 — protect attributes and reset working inventory
+
+- Remove attribute and recorded Health delete buttons; preserve manual edits and rescanning. Reject individual deletion of attributes in the API.
+- Clear skills & attributes explicitly removes all working skills, attributes and recorded Health, resets skill scan verification and invalidates the optimizer inventory. Preserves snapshots, market prices and scanned professions. Show missing-attribute warning in the health panel.
+- Add HTTP regression coverage for protected deletion, ordinary skill deletion and persistent full clearing.
+
 ## 0.2.0-beta.7 — corrected HP and health target optimization
 
 - Primary HP uses exact historical contribution percentages including Stamina 0.0925 HP/point; retain newer local catalogue contributors. Show one corrected estimate against observed HP.

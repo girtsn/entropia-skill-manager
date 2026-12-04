@@ -124,6 +124,7 @@ function bootOptimizer(){
     root.append(el('p','Buy and insert filled implants for the listed skills (order does not change the modeled outcome). TT is continuous; round purchase amounts up as needed, split into actual available implants, and verify in the game. Shared skills are bought once. No extra ESI cost or extraction loss is charged to the buyer. Auction lot sizes, price changes, unlocking and fees are not modeled. Recalculate after each purchase.','muted'));
   }
   document.addEventListener('profession-observations-cleared',()=>{if(!state)return;state.observedProfessions={};state.professionObservedDate=null;for(let d=0;d<2;d++){const mode=getSlot('optBaselineMode',d);if(mode.value==='scanned'&&selected[d]?.kind!=='health')mode.value='calculated';}renderProfession(false);});
+  document.addEventListener('working-skills-cleared',()=>{state=null;selected=[];inputs=[];scenario=Object.create(null);scenarioOptions.clear();clear();$('optInputs').replaceChildren();$('optScenarioRows').replaceChildren();$('optScenarioCount').textContent='Working inventory cleared. Reload saved skills & prices.';$('optScenarioSkill').replaceChildren(new Option('Choose a saved skill',''));$('optScenarioValue').value='';for(let d=0;d<2;d++){getSlot('optProfession',d).value='';getSlot('optTarget',d).value='';getSlot('optManual',d).value='';getSlot('optInfo',d).textContent='';getSlot('optBaselineInfo',d).textContent='';} $('optRun').disabled=true;});
   $('optReload').onclick=load;
   for(let d=0;d<2;d++){
     getSlot('optProfession',d).onchange=()=>renderProfession();

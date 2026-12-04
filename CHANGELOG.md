@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.6 — profession status and health comparison
+
+- Separate profession calculation completeness from scanned, not scanned, review and inferred unachieved states; add independent scan-status filter and preserve expanded contribution tables during polling.
+- Keep the community points-per-HP estimate and add a separate 50-contributor legacy percentage estimate, including the different Stamina convention. Display both against scanned HP and show individual contribution rates. Support the Make Textile/Make Textiles alias without double counting.
+- Regression checks for independent scan status and both HP conventions. No runtime data migration.
+
 ## 0.2.0-beta.5 — clear scanned profession standings
 
 - Add a confirmed clear action to Prof. standings, disabled during scanning. Removes saved observations, timestamp and verification without affecting skills, calculated standings, history, market values or reference data.

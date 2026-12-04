@@ -22,6 +22,8 @@ Linux/macOS: `npm install`, `npm run setup-data` and `npm start`; manually uploa
 
 To remove saved profession observations independently of the skill inventory, use **Prof. standings → Clear scanned standings** and confirm. Calculated standings and historical skill snapshots remain. Finish any active scan first.
 
+Profession scan status is separate from calculated coverage. Filter on **Not scanned** to locate missing observations. **Complete calculations only** refers exclusively to the formula and skill inputs. Health displays both the local community points-per-HP estimate and a legacy percentage comparison (base 88, Stamina 9.25% per point rather than 9.25 points per HP); compare both with scanned Health. Neither is an official formula, and missing contributors produce partial estimates.
+
 ## Profession target optimizer (one or two targets)
 
 Open **Profession optimizer**, choose a profession, and enter the absolute target standing. The default baseline is the complete calculated standing. If data are incomplete, explicitly choose a scanned standing or enter a manual one; this is a scenario, not a verified estimate. The current skill snapshot must still be known for any skill used in the plan. Reload saved skills and prices after changing them.

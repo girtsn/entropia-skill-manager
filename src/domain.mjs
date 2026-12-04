@@ -23,12 +23,83 @@ export function resolveOCRName(text){
 export function validPoints(n){return typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=10000000;}
 export function cleanValues(obj){if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('Expected skill map');let result=Object.create(null);for(let [name,v] of Object.entries(obj)){name=name.trim();if(!name||name.length>120||['__proto__','constructor','prototype'].includes(name)||!validPoints(v))throw new Error('Invalid skill: '+name);result[canonical.get(normalizeName(name))??name]=v;}return result;}
 
-// Community points-per-HP data. Base is approximate and may vary by avatar.
+// Community points-per-HP data and a separate legacy percentage comparison.
+// Neither is a confirmed official game formula. Keep newer contributors in the
+// community model; never add them to the historical comparison by assumption.
 const hpRates=load('health-rates');
+const legacyHpPercent=Object.freeze({
+  "Agility": 2.5,
+  "Intelligence": 1.25,
+  "Psyche": 1.25,
+  "Strength": 5,
+  "Commando": 0.5,
+  "Courage": 0.3125,
+  "Coolness": 0.25,
+  "Athletics": 0.1875,
+  "Melee Combat": 0.1875,
+  "Dexterity": 0.125,
+  "Combat Sense": 0.125,
+  "Perception": 0.0625,
+  "Serendipity": 0.0625,
+  "Combat Reflexes": 0.0625,
+  "Handgun": 0.0625,
+  "Rifle": 0.0625,
+  "Weapons Handling": 0.0625,
+  "Drilling": 0.0625,
+  "Mining": 0.0625,
+  "Prospecting": 0.0625,
+  "Surveying": 0.0625,
+  "Stamina": 9.25,
+  "Heavy Weapons": 0.0625,
+  "Spacecraft Pilot": 0.1875,
+  "Spacecraft Weaponry": 0.0625,
+  "Treasure Sense": 0.0625,
+  "Artefact Preservation": 0.0625,
+  "Manufacture Weapons": 0.03125,
+  "Manufacture Armor": 0.03125,
+  "Manufacture Attachments": 0.03125,
+  "Texture Engineering": 0.03125,
+  "Manufacture Methodology": 0.0625,
+  "Industrialist": 0.125,
+  "Martial Arts": 0.25,
+  "Bravado": 0.05,
+  "Make Textile": 0.03125,
+  "Tailoring": 0.0625,
+  "Coloring": 0.03125,
+  "Glamor": 0.125,
+  "Intuition": 0.0625,
+  "Quickness": 0.03125,
+  "Diagnosis": 0.03125,
+  "Medical Therapy": 0.0625,
+  "Doctor": 0.125,
+  "Concentration": 0.03125,
+  "Power Catalyst": 0.05,
+  "Mindforce Harmony": 0.0625,
+  "Force Merge": 0.125,
+  "Engineering": 0.03125,
+  "Scientist": 0.0625
+});
+function healthPoints(values,name){
+ const aliases=name==='Make Textile'?['Make Textile','Make Textiles']:name==='Make Textiles'?['Make Textiles','Make Textile']:[name];
+ for(const key of aliases)if(Object.hasOwn(values,key)&&Number.isFinite(values[key])&&values[key]>=0)return values[key];
+ return null;
+}
+function hpBreakdown(values,rates){
+ const seen=new Set(),breakdown=[];
+ for(const [name,pointsPerHP] of Object.entries(rates)){
+  const canonical=name==='Make Textiles'?'Make Textile':name;
+  if(seen.has(canonical)||!Number.isFinite(pointsPerHP)||pointsPerHP<=0)continue;
+  seen.add(canonical);
+  const points=healthPoints(values,name);
+  breakdown.push({name,pointsPerHP,percent:100/pointsPerHP,points,contribution:points===null?null:points/pointsPerHP});
+ }
+ const captured=breakdown.filter(r=>r.contribution!==null),base=88,gained=captured.reduce((a,r)=>a+r.contribution,0);
+ return {base,gained,estimated:captured.length?base+gained:null,knownCount:breakdown.length,capturedCount:captured.length,complete:captured.length===breakdown.length,breakdown};
+}
 export function healthEstimate(values){
- const breakdown=Object.entries(hpRates).map(([name,pointsPerHP])=>({name,pointsPerHP,points:Object.hasOwn(values,name)?values[name]:null,contribution:Object.hasOwn(values,name)?values[name]/pointsPerHP:null}));
- const captured=breakdown.filter(r=>r.contribution!==null);
- const base=88, gained=captured.reduce((a,r)=>a+r.contribution,0), estimated=captured.length?base+gained:null;
- const observed=Object.hasOwn(values,'Health')?values.Health:null;
- return {base,gained,estimated,observed,difference:observed!==null&&estimated!==null?estimated-observed:null,knownCount:breakdown.length,capturedCount:captured.length,complete:captured.length===breakdown.length,breakdown};
+ const primary=hpBreakdown(values,hpRates);
+ const legacy=hpBreakdown(values,Object.fromEntries(Object.entries(legacyHpPercent).map(([name,p])=>[name,100/p])));
+ const observed=healthPoints(values,'Health');
+ const difference=estimated=>observed!==null&&estimated!==null?estimated-observed:null;
+ return {...primary,observed,difference:difference(primary.estimated),legacy:{...legacy,difference:difference(legacy.estimated)}};
 }

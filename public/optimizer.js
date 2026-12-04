@@ -120,6 +120,7 @@ function bootOptimizer(){
     if(Object.keys(scenario).length)warn(root,'Costs cover only purchases from your hypothetical scenario values, not the cost of reaching those scenario values from your actual inventory.');
     root.append(el('p','Buy and insert filled implants for the listed skills (order does not change the modeled outcome). TT is continuous; round purchase amounts up as needed, split into actual available implants, and verify in the game. Shared skills are bought once. No extra ESI cost or extraction loss is charged to the buyer. Auction lot sizes, price changes, unlocking and fees are not modeled. Recalculate after each purchase.','muted'));
   }
+  document.addEventListener('profession-observations-cleared',()=>{if(!state)return;state.observedProfessions={};state.professionObservedDate=null;for(let d=0;d<2;d++){const mode=getSlot('optBaselineMode',d);if(mode.value==='scanned')mode.value='calculated';}renderProfession(false);});
   $('optReload').onclick=load;
   for(let d=0;d<2;d++){
     getSlot('optProfession',d).onchange=()=>renderProfession();

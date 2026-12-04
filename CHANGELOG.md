@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.5 — clear scanned profession standings
+
+- Add a confirmed clear action to Prof. standings, disabled during scanning. Removes saved observations, timestamp and verification without affecting skills, calculated standings, history, market values or reference data.
+- Invalidate scanned baselines in the optimizer while preserving temporary skill scenarios.
+- Extend HTTP regression coverage for clearing, restart persistence and active-scan rejection.
+
 ## 0.2.0-beta.4 — dual profession and what-if optimizer
 
 - Optimize two target professions jointly with a shared skill purchase list, profession-specific contribution gains, achieved standings, overshoot, and a comparison with independent merged plans.

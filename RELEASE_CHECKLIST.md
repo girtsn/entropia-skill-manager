@@ -1,4 +1,4 @@
-# Public release checklist — v0.2.0-beta.4
+# Public release checklist — v0.2.0-beta.5
 
 This is the sanitized **source distribution**, not a copy of a running installation. Do not copy the development folder or private ZIP into a public repository.
 
@@ -14,7 +14,7 @@ This is the sanitized **source distribution**, not a copy of a running installat
 2. Create a repository called `entropia-skill-manager`, initially private if further testing is planned. Use only the contents of the sanitized archive. Do not initialize the remote with a README or license if pushing the local tree.
 3. If a local install has been used, run `git status --ignored` and `git ls-files` before pushing. Generated reference tables, personal state, exports, screenshots, environment files and node_modules must stay out of version control. The supplied .gitignore is a guardrail, not a substitute for checking staged contents.
 4. Commit the clean source and (after a successful dependency installation) the npm lockfile. Run automated tests; verify GitHub CI. The initial workflow uses npm install until a reviewed lockfile is available.
-5. Create tag `v0.2.0-beta.4` and a pre-release with the clean source ZIP. Never attach a ZIP of the active installation or generated reference files. Switch repository visibility to Public when satisfied.
+5. Create tag `v0.2.0-beta.5` and a pre-release with the clean source ZIP. Never attach a ZIP of the active installation or generated reference files. Switch repository visibility to Public when satisfied.
 6. Publish the separate forum announcement with the real repository and release URLs, and invite users to report reproducible bugs without uploading their full inventory or personal screenshots.
 
 ## Known limitations

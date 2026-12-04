@@ -23,9 +23,9 @@ export function resolveOCRName(text){
 export function validPoints(n){return typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=10000000;}
 export function cleanValues(obj){if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('Expected skill map');let result=Object.create(null);for(let [name,v] of Object.entries(obj)){name=name.trim();if(!name||name.length>120||['__proto__','constructor','prototype'].includes(name)||!validPoints(v))throw new Error('Invalid skill: '+name);result[canonical.get(normalizeName(name))??name]=v;}return result;}
 
-// Community points-per-HP data and a separate legacy percentage comparison.
-// Neither is a confirmed official game formula. Keep newer contributors in the
-// community model; never add them to the historical comparison by assumption.
+// Use exact historical HP contribution percentages for overlapping known skills,
+// including the empirically supported Stamina rate of 0.0925 HP/point.
+// Retain newer locally installed community contributors. This is an empirical model.
 const hpRates=load('health-rates');
 const legacyHpPercent=Object.freeze({
   "Agility": 2.5,
@@ -79,10 +79,12 @@ const legacyHpPercent=Object.freeze({
   "Engineering": 0.03125,
   "Scientist": 0.0625
 });
+function healthSkillName(values,name){
+ const aliases=name==='Make Textile'||name==='Make Textiles'?['Make Textile','Make Textiles']:[name];
+ return aliases.find(key=>Object.hasOwn(values,key)&&Number.isFinite(values[key])&&values[key]>=0)??aliases.find(key=>byName.has(key))??name;
+}
 function healthPoints(values,name){
- const aliases=name==='Make Textile'?['Make Textile','Make Textiles']:name==='Make Textiles'?['Make Textiles','Make Textile']:[name];
- for(const key of aliases)if(Object.hasOwn(values,key)&&Number.isFinite(values[key])&&values[key]>=0)return values[key];
- return null;
+ const key=healthSkillName(values,name);return Object.hasOwn(values,key)&&Number.isFinite(values[key])&&values[key]>=0?values[key]:null;
 }
 function hpBreakdown(values,rates){
  const seen=new Set(),breakdown=[];
@@ -90,16 +92,22 @@ function hpBreakdown(values,rates){
   const canonical=name==='Make Textiles'?'Make Textile':name;
   if(seen.has(canonical)||!Number.isFinite(pointsPerHP)||pointsPerHP<=0)continue;
   seen.add(canonical);
-  const points=healthPoints(values,name);
-  breakdown.push({name,pointsPerHP,percent:100/pointsPerHP,points,contribution:points===null?null:points/pointsPerHP});
+  const skillName=healthSkillName(values,name),points=healthPoints(values,skillName);
+  breakdown.push({name:skillName,pointsPerHP,percent:100/pointsPerHP,points,contribution:points===null?null:points/pointsPerHP});
  }
  const captured=breakdown.filter(r=>r.contribution!==null),base=88,gained=captured.reduce((a,r)=>a+r.contribution,0);
  return {base,gained,estimated:captured.length?base+gained:null,knownCount:breakdown.length,capturedCount:captured.length,complete:captured.length===breakdown.length,breakdown};
 }
 export function healthEstimate(values){
- const primary=hpBreakdown(values,hpRates);
- const legacy=hpBreakdown(values,Object.fromEntries(Object.entries(legacyHpPercent).map(([name,p])=>[name,100/p])));
+ const exactRates=Object.fromEntries(Object.entries(legacyHpPercent).map(([name,p])=>[name,100/p]));
+ const corrected={...exactRates};
+ for(const [name,rate] of Object.entries(hpRates)){
+  const canonical=name==='Make Textiles'?'Make Textile':name;
+  if(!Object.hasOwn(corrected,canonical))corrected[canonical]=rate;
+ }
+ const primary=hpBreakdown(values,corrected);
+ const legacy=hpBreakdown(values,exactRates);
  const observed=healthPoints(values,'Health');
  const difference=estimated=>observed!==null&&estimated!==null?estimated-observed:null;
- return {...primary,observed,difference:difference(primary.estimated),legacy:{...legacy,difference:difference(legacy.estimated)}};
+ return {...primary,model:'HP-2026-exact-percent',observed,difference:difference(primary.estimated),legacy:{...legacy,difference:difference(legacy.estimated)}};
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.7 — corrected HP and health target optimization
+
+- Primary HP uses exact historical contribution percentages including Stamina 0.0925 HP/point; retain newer local catalogue contributors. Show one corrected estimate against observed HP.
+- Health (HP) is available in either optimizer target slot, alone or jointly with a profession. Convert HP rates into absolute gains, not profession weights; hold attributes fixed for purchases. What-if values update HP without modifying saved data.
+- Add HP-only and shared profession/HP numerical tests; no runtime migration or reference-data download needed.
+
 ## 0.2.0-beta.6 — profession status and health comparison
 
 - Separate profession calculation completeness from scanned, not scanned, review and inferred unachieved states; add independent scan-status filter and preserve expanded contribution tables during polling.

@@ -19,10 +19,9 @@ function renderAttributes(){
  }
  if(!h)return;const d=$('healthDetails');d.replaceChildren();
  const cards=el('div',null,'stats health-stats');
- cards.append(stat('Estimated HP (community)',fmt(h.estimated)),stat('Estimated HP (legacy)',fmt(h.legacy?.estimated)),stat('Scanned HP',fmt(h.observed)));
- d.append(cards,el('p',`Base HP: ${h.base}. Community estimate: ${h.capturedCount}/${h.knownCount} contributors; legacy estimate: ${h.legacy?.capturedCount??0}/${h.legacy?.knownCount??0}. Missing values produce partial estimates. Both formulas are community estimates, not official game values.`,'muted'));
- d.append(el('p',`Difference from scanned HP: community ${fmt(h.difference,4)} · legacy ${fmt(h.legacy?.difference,4)}. The models differ in Stamina (community: 9.25 points/HP; legacy: 9.25% HP per point) and contributor coverage.`,'muted'));
- for(const [label,model] of [['Community',h],['Legacy percentage',h.legacy]]){
+ cards.append(stat('Estimated max HP',fmt(h.estimated)),stat('Scanned HP',fmt(h.observed)),stat('Estimate minus scanned HP',fmt(h.difference,4)));
+ d.append(cards,el('p',`Base HP: ${h.base}. ${h.capturedCount}/${h.knownCount} known contributors recorded. ${h.complete?'All known contributors recorded.':'Partial estimate: missing values are not assumed to be zero.'} Uses exact contribution percentages, including Stamina 9.25% (0.0925 HP/point), plus newer community contributors. Empirical, not an official game formula.`,'muted'));
+ for(const [label,model] of [['Corrected',h]]){
   if(!model)continue;
   const det=el('details'),summary=el('summary',label+' health contribution breakdown');
   det.append(summary,table(['Skill / attribute','Points','HP per point (%)','Points per HP','HP contribution'],[...model.breakdown].sort((a,b)=>(b.contribution??-1)-(a.contribution??-1)).map(r=>[r.name,fmt(r.points),fmt(r.percent,5)+'%',fmt(r.pointsPerHP,4),fmt(r.contribution,4)])));d.append(det);

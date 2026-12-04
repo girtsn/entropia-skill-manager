@@ -215,8 +215,17 @@ export function projectProfessionScenario(profession, overrides, attributes){
     if(!Object.hasOwn(overrides,s.name))continue;
     const value=overrides[s.name];
     if(!Number.isFinite(value)||value<0||!Number.isFinite(s.points)||s.points<0||!Number.isFinite(s.weight)||s.weight<=0)throw Error('Invalid scenario skill: '+s.name);
-    const change=(value-s.points)*s.weight*(attributes.includes(s.name)?20:1)/10000;
+    const change=(value-s.points)*s.weight*(profession.kind!=='health'&&attributes.includes(s.name)?20:1)/10000;
     delta+=change;if(change!==0)affected.push({name:s.name,change});
   }
   return {delta,level:profession.level==null?null:profession.level+delta,complete:!!profession.complete,affected};
+}
+
+// HP gains and profession gains use the same optimizer units: internal weight / 10000.
+// HP percentages are absolute HP per 100 skill points, not profession shares.
+// Attribute HP coefficients may exceed 100 in internal units, but attributes are
+// fixed/non-purchasable in the optimizer; only their what-if deltas are applied.
+export function buildHealthTarget(health){
+ if(!health||!Array.isArray(health.breakdown))return null;
+ return {name:'Health (HP)',kind:'health',level:health.estimated,observed:health.observed,complete:health.complete,knownCount:health.knownCount,capturedCount:health.capturedCount,breakdown:health.breakdown.filter(r=>Number.isFinite(r.percent)&&r.percent>0).map(r=>({name:r.name,points:r.points,weight:r.percent*100,percent:r.percent}))};
 }

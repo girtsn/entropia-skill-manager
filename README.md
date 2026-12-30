@@ -12,6 +12,14 @@ A local-first tool for Entropia Universe skill scanning, portfolio quantificatio
 
 Linux/macOS: `npm install`, `npm run setup-data` and `npm start`; manually upload or paste screenshots. Automatic Print Screen capture is Windows-specific. Native Tesseract is preferred; otherwise Tesseract.js downloads its OCR assets on first use. Set `TESSERACT_PATH` to a local Tesseract executable if needed. No skill or market data is sent to an external service.
 
+## Update and start on Windows
+
+Close the running server with Ctrl+C, then double-click **update.bat** in your Git checkout. You can also type `update.bat` in Command Prompt from that folder. Git for Windows, Node.js 22 or later and npm must be on PATH.
+
+The updater checks that the app port is free, runs `git pull --ff-only` on your current branch, installs dependencies, runs `npm test` and calls `start.bat` on success. It uses `npm install`. If any of the three generated catalogues is missing, it runs `npm run setup-data` to build the reference set before testing. An existing complete set is reused. Your local inventory in `runtime/` is left in place.
+
+If a step fails, the window stays open so you can read the message. Fix the problem and run the updater again. Completed steps, including a successful pull, stay in place. The updater does not reset or stash your work. For a normal launch without updating, use **start.bat**. The updater needs a Git clone. An extracted ZIP can still use the quick start above.
+
 ## Features
 
 - OCR skill and profession scanning, review of uncertain readings, duplicate detection and all-category total checks. On Windows, Print Screen triggers capture of the foreground game client only while a scan is active. Manual upload/paste and crop calibration are alternatives.

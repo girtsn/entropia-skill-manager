@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-beta.10 · 30 December 2026
+
+- Added `update.bat` for one-click updates from a Windows Git checkout. It pulls with fast-forward only, installs dependencies, runs tests and launches the app on success.
+- Check for a running server before updating and stop on failure with the error visible in CMD.
+- Generate missing local reference catalogues before testing.
+
 ## 0.2.0-beta.9 — shared attribute summary
 
 - Display the same compact, editable attribute summary, scanned Health and estimated HP at the top of Skills and Prof. standings. Both views use one working inventory and show missing-attribute warnings.
